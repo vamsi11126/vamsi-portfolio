@@ -12,6 +12,7 @@ interface HeroSculptureProps {
 
 export function HeroSculpture({ projects = PROJECTS }: HeroSculptureProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<ProjectSceneController | null>(null);
   const projectsRef = useRef<readonly Project[]>(projects);
   const hoveredIdRef = useRef<string | null>(null);
@@ -195,6 +196,7 @@ export function HeroSculpture({ projects = PROJECTS }: HeroSculptureProps) {
     let isPageVisible = !document.hidden;
     let rafId = 0;
     const clock = new THREE.Clock();
+    const projVec = new THREE.Vector3();
 
     const renderFrame = () => {
       if (!isVisible || !isPageVisible) {
@@ -213,6 +215,24 @@ export function HeroSculpture({ projects = PROJECTS }: HeroSculptureProps) {
       vRoot.rotation.x = pointer.y * 0.1;
 
       renderer.render(scene, camera);
+
+      // Position tooltip right above the hovered 3D project regardless of where it is
+      if (hoveredIdRef.current && tipRef.current) {
+        const hoveredGroup = controller.getGroupById(hoveredIdRef.current);
+        if (hoveredGroup && !hoveredGroup.userData.removing) {
+          hoveredGroup.getWorldPosition(projVec);
+          projVec.project(camera);
+          const cw = container.clientWidth || 520;
+          const ch = container.clientHeight || 520;
+          const rawX = (projVec.x * 0.5 + 0.5) * cw;
+          const rawY = (-projVec.y * 0.5 + 0.5) * ch;
+          const clampedX = Math.min(Math.max(rawX, 96), cw - 96);
+          const clampedY = Math.min(Math.max(rawY - 24, 38), ch - 24);
+          tipRef.current.style.left = `${clampedX}px`;
+          tipRef.current.style.top = `${clampedY}px`;
+        }
+      }
+
       rafId = window.requestAnimationFrame(renderFrame);
     };
 
@@ -269,7 +289,7 @@ export function HeroSculpture({ projects = PROJECTS }: HeroSculptureProps) {
   return (
     <div ref={containerRef} className="hero-sculpture" aria-label="Interactive 3D project sculpture">
       {hoveredProject && (
-        <div className="hero-sculpture-tip" role="status">
+        <div ref={tipRef} className="hero-sculpture-tip" role="status">
           <span className="tip-name">{hoveredProject.name}</span>
           <span className="tip-meta">{hoveredProject.category} · Open ↗</span>
         </div>

@@ -459,22 +459,23 @@ button {
 
 .hero-sculpture-tip {
   position: absolute;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -120%);
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(10, 12, 15, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 12, 15, 0.88);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   white-space: nowrap;
   z-index: 4;
+  transition: opacity 0.15s ease;
 }
 
 .hero-sculpture-tip .tip-name {
@@ -532,6 +533,12 @@ button {
   position: relative;
   z-index: 2;
   max-width: 850px;
+  pointer-events: none;
+}
+
+.hero-inner a,
+.hero-inner button {
+  pointer-events: auto;
 }
 
 .hero h1 {
@@ -1423,10 +1430,6 @@ button {
     height: 300px;
     margin: 24px auto 0;
     opacity: 0.96;
-  }
-
-  .hero-sculpture-tip {
-    display: none;
   }
 
   .hero-orbits {
